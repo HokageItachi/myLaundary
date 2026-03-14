@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Status — My Laundry{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="mb-6">
+        <h1 class="page-title">Laundry Status</h1>
+        <p class="page-subtitle">Track and manage your entries</p>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar animate-in">
+        <input type="date" id="filter-date-from" class="neu-input" aria-label="From date" style="max-width:170px;" />
+        <input type="date" id="filter-date-to" class="neu-input" aria-label="To date" style="max-width:170px;" />
+        <select id="filter-status" class="neu-select" aria-label="Filter by status">
+            <option value="All">All Status</option>
+            <option value="In Process">In Process</option>
+            <option value="Given to Dhobi">Given to Dhobi</option>
+            <option value="Delivered">Delivered</option>
+        </select>
+        <div class="relative flex-1 min-w-[160px]">
+            <input type="text" id="filter-search" class="neu-input" placeholder="Search date or notes..." aria-label="Search entries" />
+        </div>
+    </div>
+
+    <!-- Entry Count -->
+    <div class="flex items-center justify-between mb-4 animate-in">
+        <span class="text-sm" style="color: var(--text-secondary);">
+            <span id="entry-count" class="font-mono font-semibold" style="color: var(--accent);">0</span> entries
+        </span>
+    </div>
+
+    <!-- Cards Container -->
+    <div id="status-cards" class="flex flex-col gap-4 mb-8">
+        <!-- Populated by JS -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="status-empty" class="empty-state hidden">
+        <div class="empty-state-icon">
+            <i data-lucide="search" class="w-8 h-8" style="color: var(--text-muted);"></i>
+        </div>
+        <p class="empty-state-title">No entries found</p>
+        <p class="empty-state-text">Try adjusting your filters or add a new laundry entry</p>
+    </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div id="delete-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-content">
+        <h3 class="modal-title">
+            <i data-lucide="trash-2" class="w-5 h-5 inline mr-1" style="color: var(--danger);"></i>
+            Move to Recycle Bin?
+        </h3>
+        <p class="text-sm mb-4" style="color: var(--text-secondary);">This entry will be moved to the recycle bin. You can restore it later.</p>
+        <div class="flex gap-3">
+            <button class="neu-btn neu-btn-danger flex-1 justify-center" id="confirm-delete-btn">
+                <i data-lucide="trash-2" class="w-4 h-4"></i> Delete
+            </button>
+            <button class="neu-btn flex-1 justify-center" id="cancel-delete-btn">Cancel</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/status.js"></script>
+{% endblock %}

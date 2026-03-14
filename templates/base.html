@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="My Laundry — Premium offline-first laundry tracker PWA. Log clothes, track status, view analytics.">
+    <meta name="theme-color" content="#6366f1">
+    <title>{% block title %}My Laundry{% endblock %}</title>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" href="/static/img/logo.png">
+    <link rel="apple-touch-icon" href="/static/img/icon-192.png">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        heading: ['Space Grotesk', 'sans-serif'],
+                        body: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body class="font-body antialiased overflow-x-hidden">
+    <!-- Offline Indicator -->
+    <div id="offline-banner" class="offline-banner hidden" role="status" aria-live="polite">
+        <i data-lucide="wifi-off" class="w-4 h-4"></i>
+        <span>You're offline — changes will sync when connected</span>
+    </div>
+
+    <!-- Desktop Sidebar (≥1024px) -->
+    <aside id="desktop-sidebar" class="desktop-sidebar hidden lg:flex">
+        <div class="sidebar-inner">
+            <!-- Logo -->
+            <a href="/" class="sidebar-logo" aria-label="My Laundry Home">
+                <img src="/static/img/logo.png" alt="My Laundry" class="w-10 h-10 rounded-xl" onerror="this.style.display='none'">
+                <span class="font-heading font-bold text-lg tracking-tight">My Laundry</span>
+            </a>
+
+            <!-- Nav Links -->
+            <nav class="sidebar-nav" aria-label="Main Navigation">
+                <a href="/" class="sidebar-link {% if request.path == '/' %}active{% endif %}" id="nav-dashboard">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/add" class="sidebar-link {% if request.path == '/add' %}active{% endif %}" id="nav-add">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    <span>Add Laundry</span>
+                </a>
+                <a href="/status" class="sidebar-link {% if request.path == '/status' %}active{% endif %}" id="nav-status">
+                    <i data-lucide="list-checks" class="w-5 h-5"></i>
+                    <span>Status</span>
+                </a>
+                <a href="/history" class="sidebar-link {% if request.path == '/history' %}active{% endif %}" id="nav-history">
+                    <i data-lucide="archive" class="w-5 h-5"></i>
+                    <span>History</span>
+                </a>
+                <a href="/analytics" class="sidebar-link {% if request.path == '/analytics' %}active{% endif %}" id="nav-analytics">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                    <span>Analytics</span>
+                </a>
+                <a href="/recycle" class="sidebar-link {% if request.path == '/recycle' %}active{% endif %}" id="nav-recycle">
+                    <i data-lucide="trash-2" class="w-5 h-5"></i>
+                    <span>Recycle Bin</span>
+                </a>
+                <a href="/settings" class="sidebar-link {% if request.path == '/settings' %}active{% endif %}" id="nav-settings">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+
+            <!-- Theme Switcher (Desktop Sidebar) -->
+            <div class="sidebar-footer">
+                <div class="theme-dots-row" role="group" aria-label="Theme Switcher">
+                    <button class="theme-dot" data-theme-value="obsidian" aria-label="Obsidian theme" style="background: #6366f1;"></button>
+                    <button class="theme-dot" data-theme-value="pearl" aria-label="Pearl theme" style="background: #e2e8f0;"></button>
+                    <button class="theme-dot" data-theme-value="ocean" aria-label="Ocean theme" style="background: #38bdf8;"></button>
+                    <button class="theme-dot" data-theme-value="forest" aria-label="Forest theme" style="background: #34d399;"></button>
+                    <button class="theme-dot" data-theme-value="sunset" aria-label="Sunset theme" style="background: #fb923c;"></button>
+                    <button class="theme-dot" data-theme-value="galaxy" aria-label="Galaxy theme" style="background: #a78bfa;"></button>
+                </div>
+                <button id="pwa-install-sidebar" class="pwa-install-btn hidden" aria-label="Install App">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Install App</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Mobile Top Navbar (<1024px) -->
+    <header id="mobile-navbar" class="mobile-navbar lg:hidden">
+        <a href="/" class="flex items-center gap-2" aria-label="My Laundry Home">
+            <img src="/static/img/logo.png" alt="" class="w-8 h-8 rounded-lg" onerror="this.style.display='none'">
+            <span class="font-heading font-bold text-base tracking-tight" style="color: var(--text-primary);">My Laundry</span>
+        </a>
+        <div class="flex items-center gap-2">
+            <div class="theme-dots-row-mobile" role="group" aria-label="Theme Switcher">
+                <button class="theme-dot-sm" data-theme-value="obsidian" aria-label="Obsidian theme" style="background: #6366f1;"></button>
+                <button class="theme-dot-sm" data-theme-value="pearl" aria-label="Pearl theme" style="background: #e2e8f0;"></button>
+                <button class="theme-dot-sm" data-theme-value="ocean" aria-label="Ocean theme" style="background: #38bdf8;"></button>
+                <button class="theme-dot-sm" data-theme-value="forest" aria-label="Forest theme" style="background: #34d399;"></button>
+                <button class="theme-dot-sm" data-theme-value="sunset" aria-label="Sunset theme" style="background: #fb923c;"></button>
+                <button class="theme-dot-sm" data-theme-value="galaxy" aria-label="Galaxy theme" style="background: #a78bfa;"></button>
+            </div>
+            <button id="pwa-install-mobile" class="pwa-install-btn-sm hidden" aria-label="Install App">
+                <i data-lucide="download" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content" class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Bottom Navigation — Mobile & Tablet (<1024px) -->
+    <nav id="bottom-nav" class="bottom-nav lg:hidden" aria-label="Mobile Navigation">
+        <a href="/" class="bottom-nav-item {% if request.path == '/' %}active{% endif %}" aria-label="Dashboard">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+            <span>Home</span>
+        </a>
+        <a href="/add" class="bottom-nav-item {% if request.path == '/add' %}active{% endif %}" aria-label="Add Laundry">
+            <i data-lucide="plus-circle" class="w-5 h-5"></i>
+            <span>Add</span>
+        </a>
+        <a href="/status" class="bottom-nav-item {% if request.path == '/status' %}active{% endif %}" aria-label="Status">
+            <i data-lucide="list-checks" class="w-5 h-5"></i>
+            <span>Status</span>
+        </a>
+        <a href="/history" class="bottom-nav-item {% if request.path == '/history' %}active{% endif %}" aria-label="History">
+            <i data-lucide="archive" class="w-5 h-5"></i>
+            <span>History</span>
+        </a>
+        <a href="/settings" class="bottom-nav-item {% if request.path == '/settings' %}active{% endif %}" aria-label="Settings">
+            <i data-lucide="settings" class="w-5 h-5"></i>
+            <span>Settings</span>
+        </a>
+    </nav>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- Scripts -->
+    <script src="/static/js/db.js"></script>
+    <script src="/static/js/sync.js"></script>
+    <script src="/static/js/theme.js"></script>
+    <script src="/static/js/app.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

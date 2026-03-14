@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Settings — My Laundry{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="mb-6">
+        <h1 class="page-title">Settings</h1>
+        <p class="page-subtitle">Customize your experience</p>
+    </div>
+
+    <!-- Theme Switcher -->
+    <div class="settings-section animate-in">
+        <h2 class="settings-section-title">
+            <i data-lucide="palette" class="w-4 h-4" style="color: var(--accent);"></i>
+            Theme
+        </h2>
+        <div class="theme-swatch-grid">
+            <div class="glass-card-sm theme-swatch p-4" data-theme-value="obsidian">
+                <div class="theme-swatch-dot" style="background: #6366f1;"></div>
+                <div class="theme-swatch-name" style="color: var(--text-primary);">Obsidian</div>
+                <div class="text-xs" style="color: var(--text-muted);">Dark</div>
+            </div>
+            <div class="glass-card-sm theme-swatch p-4" data-theme-value="pearl">
+                <div class="theme-swatch-dot" style="background: linear-gradient(135deg, #e2e8f0, #f8fafc);"></div>
+                <div class="theme-swatch-name" style="color: var(--text-primary);">Pearl</div>
+                <div class="text-xs" style="color: var(--text-muted);">Light</div>
+            </div>
+            <div class="glass-card-sm theme-swatch p-4" data-theme-value="ocean">
+                <div class="theme-swatch-dot" style="background: #38bdf8;"></div>
+                <div class="theme-swatch-name" style="color: var(--text-primary);">Ocean</div>
+                <div class="text-xs" style="color: var(--text-muted);">Blue</div>
+            </div>
+            <div class="glass-card-sm theme-swatch p-4" data-theme-value="forest">
+                <div class="theme-swatch-dot" style="background: #34d399;"></div>
+                <div class="theme-swatch-name" style="color: var(--text-primary);">Forest</div>
+                <div class="text-xs" style="color: var(--text-muted);">Green</div>
+            </div>
+            <div class="glass-card-sm theme-swatch p-4" data-theme-value="sunset">
+                <div class="theme-swatch-dot" style="background: #fb923c;"></div>
+                <div class="theme-swatch-name" style="color: var(--text-primary);">Sunset</div>
+                <div class="text-xs" style="color: var(--text-muted);">Orange</div>
+            </div>
+            <div class="glass-card-sm theme-swatch p-4" data-theme-value="galaxy">
+                <div class="theme-swatch-dot" style="background: #a78bfa;"></div>
+                <div class="theme-swatch-name" style="color: var(--text-primary);">Galaxy</div>
+                <div class="text-xs" style="color: var(--text-muted);">Purple</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Items Manager -->
+    <div class="settings-section animate-in">
+        <h2 class="settings-section-title">
+            <i data-lucide="shirt" class="w-4 h-4" style="color: var(--accent);"></i>
+            Manage Items
+        </h2>
+        <div class="flex gap-2 mb-4">
+            <input type="text" id="new-item-input" class="neu-input" placeholder="Add custom item..." aria-label="New item name" />
+            <button class="neu-btn neu-btn-primary" id="add-item-btn">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+            </button>
+        </div>
+        <div id="items-list" class="item-list">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <!-- Sync Status -->
+    <div class="settings-section animate-in">
+        <h2 class="settings-section-title">
+            <i data-lucide="refresh-cw" class="w-4 h-4" style="color: var(--accent);"></i>
+            Sync Status
+        </h2>
+        <div class="sync-indicator mb-3">
+            <div class="sync-dot" id="sync-dot"></div>
+            <span class="text-sm" style="color: var(--text-secondary);">
+                <span id="sync-count" style="display:none;">0</span>
+                <span id="sync-label">All synced</span>
+            </span>
+        </div>
+        <button class="neu-btn" id="sync-now-btn">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            Sync Now
+        </button>
+    </div>
+
+    <!-- App Info -->
+    <div class="settings-section animate-in">
+        <h2 class="settings-section-title">
+            <i data-lucide="info" class="w-4 h-4" style="color: var(--accent);"></i>
+            App Info
+        </h2>
+        <div class="glass-card-sm p-4">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-sm" style="color: var(--text-secondary);">Version</span>
+                <span class="font-mono text-sm" style="color: var(--text-primary);">1.0.0</span>
+            </div>
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-sm" style="color: var(--text-secondary);">PWA Status</span>
+                <span class="text-sm font-medium" id="pwa-status" style="color: var(--status-delivered);">Active</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recycle Bin (visible on tablet/mobile only — desktop has sidebar link) -->
+    <div class="settings-section animate-in lg:hidden">
+        <h2 class="settings-section-title">
+            <i data-lucide="trash-2" class="w-4 h-4" style="color: var(--danger);"></i>
+            Recycle Bin
+        </h2>
+        <a href="/recycle" class="glass-card-sm p-4 flex items-center justify-between" style="text-decoration: none;">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2);">
+                    <i data-lucide="trash-2" class="w-5 h-5" style="color: var(--danger);"></i>
+                </div>
+                <div>
+                    <div class="text-sm font-medium" style="color: var(--text-primary);">Deleted entries</div>
+                    <div class="text-xs" style="color: var(--text-muted);">Restore or permanently remove</div>
+                </div>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5" style="color: var(--text-muted);"></i>
+        </a>
+    </div>
+
+    <!-- Data Management -->
+    <div class="settings-section animate-in">
+        <h2 class="settings-section-title">
+            <i data-lucide="database" class="w-4 h-4" style="color: var(--danger);"></i>
+            Data Management
+        </h2>
+        <button class="neu-btn neu-btn-danger" id="clear-all-btn">
+            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+            Clear All Data
+        </button>
+    </div>
+</div>
+
+<!-- Clear Data Confirm Modal -->
+<div id="clear-data-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-content">
+        <h3 class="modal-title">
+            <i data-lucide="alert-triangle" class="w-5 h-5 inline mr-1" style="color: var(--danger);"></i>
+            Clear All Data?
+        </h3>
+        <p class="text-sm mb-4" style="color: var(--text-secondary);">This will permanently delete all laundry entries, custom items, and reset the database. This action cannot be undone.</p>
+        <div class="flex gap-3">
+            <button class="neu-btn neu-btn-danger flex-1 justify-center" id="confirm-clear-btn">
+                <i data-lucide="trash-2" class="w-4 h-4"></i> Clear Everything
+            </button>
+            <button class="neu-btn flex-1 justify-center" id="cancel-clear-btn">Cancel</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/settings.js"></script>
+{% endblock %}

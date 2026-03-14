@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}History — My Laundry{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="mb-6">
+        <h1 class="page-title">History</h1>
+        <p class="page-subtitle">Delivered laundry entries by month</p>
+    </div>
+
+    <div id="history-container" class="flex flex-col gap-2 mb-8">
+        <!-- Populated by JS -->
+    </div>
+
+    <div id="history-empty" class="empty-state hidden">
+        <div class="empty-state-icon">
+            <i data-lucide="archive" class="w-8 h-8" style="color: var(--text-muted);"></i>
+        </div>
+        <p class="empty-state-title">No delivered entries yet</p>
+        <p class="empty-state-text">Entries marked as "Delivered" will appear here</p>
+    </div>
+
+    <div class="glass-card-static p-4 text-center animate-in" style="margin-top: 24px;">
+        <p class="text-xs" style="color: var(--text-muted);">
+            <i data-lucide="download" class="w-3 h-3 inline mr-1"></i>
+            Export feature coming soon
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadHistory() {
+    try {
+        const data = await window.api.get('/api/laundry?status=Delivered');
+        const entries = data.entries || [];
+        renderHistory(entries);
+    } catch (error) {
+        console.error('History load error:', error);
+    }
+}
+
+function renderHistory(entries) {
+    const container = document.getElementById('history-container');
+    const emptyEl = document.getElementById('history-empty');
+    if (!container) return;
+
+    if (entries.length === 0) {
+        container.innerHTML = '';
+        emptyEl?.classList.remove('hidden');
+        window.refreshIcons();
+        return;
+    }
+
+    emptyEl?.classList.add('hidden');
+
+    // Group by month
+    const groups = {};
+    entries.forEach(entry => {
+        const month = entry.date.substring(0, 7); // YYYY-MM
+        if (!groups[month]) groups[month] = [];
+        groups[month].push(entry);
+    });
+
+    let html = '';
+    Object.keys(groups).sort().reverse().forEach(month => {
+        html += `<div class="month-group-header">${window.formatMonth(month)}</div>`;
+        groups[month].forEach((entry, idx) => {
+            html += `
+                <div class="glass-card-sm p-4 animate-in" style="animation-delay: ${idx * 0.05}s;">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="calendar" class="w-4 h-4" style="color: var(--accent);"></i>
+                            <span class="font-mono text-sm" style="color: var(--text-primary);">${window.formatDate(entry.date)}</span>
+                        </div>
+                        <span class="status-badge" data-status="Delivered">Delivered</span>
+                    </div>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="font-mono font-bold text-lg" style="color: var(--accent);">${entry.total_items}</span>
+                        <span class="text-xs" style="color: var(--text-muted);">items</span>
+                    </div>
+                    <div class="item-breakdown">
+                        ${(entry.items || []).map(item => `
+                            <div class="item-breakdown-row">
+                                <span style="color: var(--text-secondary);">${item.item_name}</span>
+                                <span class="item-breakdown-qty">${item.quantity}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        });
+    });
+
+    container.innerHTML = html;
+    window.refreshIcons();
+}
+
+document.addEventListener('DOMContentLoaded', loadHistory);
+</script>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — My Laundry{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Page Header -->
+    <div class="mb-6">
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Your laundry at a glance</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div class="glass-card stat-card animate-in" id="stat-total">
+            <div class="flex items-center gap-2 mb-2">
+                <i data-lucide="shirt" class="w-4 h-4" style="color: var(--accent);"></i>
+                <span class="stat-label">This Month</span>
+            </div>
+            <div class="stat-value" id="stat-total-value">0</div>
+            <div class="stat-label">Total Clothes</div>
+        </div>
+        <div class="glass-card stat-card animate-in" id="stat-dhobi">
+            <div class="flex items-center gap-2 mb-2">
+                <i data-lucide="truck" class="w-4 h-4" style="color: var(--status-dhobi);"></i>
+                <span class="stat-label">With Dhobi</span>
+            </div>
+            <div class="stat-value" id="stat-dhobi-value" style="color: var(--status-dhobi);">0</div>
+            <div class="stat-label">Currently</div>
+        </div>
+        <div class="glass-card stat-card animate-in" id="stat-delivered">
+            <div class="flex items-center gap-2 mb-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4" style="color: var(--status-delivered);"></i>
+                <span class="stat-label">Delivered</span>
+            </div>
+            <div class="stat-value" id="stat-delivered-value" style="color: var(--status-delivered);">0</div>
+            <div class="stat-label">This Month</div>
+        </div>
+        <div class="glass-card stat-card animate-in" id="stat-pending">
+            <div class="flex items-center gap-2 mb-2">
+                <i data-lucide="clock" class="w-4 h-4" style="color: var(--status-process);"></i>
+                <span class="stat-label">Pending</span>
+            </div>
+            <div class="stat-value" id="stat-pending-value" style="color: var(--status-process);">0</div>
+            <div class="stat-label">Pickup</div>
+        </div>
+    </div>
+
+    <!-- Recent Activity + Chart -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Recent Activity -->
+        <div class="glass-card-static p-5 animate-in">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="font-heading font-semibold text-base" style="color: var(--text-primary);">
+                    <i data-lucide="activity" class="w-4 h-4 inline mr-1" style="color: var(--accent);"></i>
+                    Recent Activity
+                </h2>
+                <a href="/status" class="text-xs font-medium" style="color: var(--accent);">View All →</a>
+            </div>
+            <div id="recent-activity" class="horizontal-scroll">
+                <!-- Populated by JS -->
+            </div>
+            <div id="recent-empty" class="empty-state hidden" style="padding: 30px 10px;">
+                <div class="empty-state-icon">
+                    <i data-lucide="inbox" class="w-8 h-8" style="color: var(--text-muted);"></i>
+                </div>
+                <p class="empty-state-title">No recent entries</p>
+                <p class="empty-state-text">Add your first laundry entry to get started</p>
+            </div>
+        </div>
+
+        <!-- Monthly Chart -->
+        <div class="glass-card-static p-5 animate-in">
+            <h2 class="font-heading font-semibold text-base mb-4" style="color: var(--text-primary);">
+                <i data-lucide="bar-chart-3" class="w-4 h-4 inline mr-1" style="color: var(--accent);"></i>
+                Monthly Overview
+            </h2>
+            <div class="chart-container">
+                <canvas id="monthly-chart"></canvas>
+            </div>
+            <div id="chart-empty" class="empty-state hidden" style="padding: 30px 10px;">
+                <p class="empty-state-text">Chart will appear once you have data</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FAB (visible on mobile only) -->
+<a href="/add" class="fab lg:hidden" aria-label="Add Laundry">
+    <i data-lucide="plus" class="w-6 h-6"></i>
+</a>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}
